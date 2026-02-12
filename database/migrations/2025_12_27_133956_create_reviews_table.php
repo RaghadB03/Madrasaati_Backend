@@ -38,7 +38,7 @@ return new class extends Migration
 
         $table->timestamps();
 
-        // prevent spam: same user reviewing same school multiple times (you can change later)
+        // prevent spam: same user reviewing same school multiple times
         $table->unique(['school_id', 'user_id']);
     });
 }

@@ -22,14 +22,14 @@ class PasswordController extends Controller
 
         $user = $request->user();
 
-        // Manual plain-text check for the current password
+      
         if ($validated['current_password'] !== $user->password) {
             throw ValidationException::withMessages([
                 'current_password' => ['The provided password does not match your current password.'],
             ]);
         }
 
-        // Update with the new plain-text password
+        
         $user->update([
             'password' => $validated['password'],
         ]);

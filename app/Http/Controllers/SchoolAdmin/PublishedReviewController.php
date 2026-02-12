@@ -13,8 +13,7 @@ class PublishedReviewController extends Controller
         $school = auth()->user()->adminSchool;
         abort_unless($school, 403);
 
-        // ✅ ONLY approved reviews (published)
-        // ✅ Return ONLY what school admin should see in this tab
+
         $reviews = Review::query()
             ->where('school_id', $school->id)
             ->where('status', 'approved')
@@ -22,10 +21,19 @@ class PublishedReviewController extends Controller
             ->get([
                 'id',
                 'school_id',
+
+                'hygiene',
+                'management',
+                'education_quality',
+                'parent_communication',
+
+             
                 'overall_rating',
                 'comment',
                 'status',
                 'created_at',
+
+                // reporting fields (optional)
                 'is_reported',
                 'report_status',
             ]);

@@ -13,31 +13,30 @@ use Illuminate\Validation\Rules;
 
 class RegisteredUserController extends Controller
 {
-    /**
-     * Handle an incoming registration request.
-     * React will POST to this method.
-     */
     public function store(Request $request): JsonResponse
     {
-        \Illuminate\Support\Facades\Log::info('Registration attempt', $request->all());
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-
-            // phone is REQUIRED for Benghazi school parents
-            'phone' => ['required', 'string', 'max:20'],
-
-            // city optional
-            'city' => ['nullable', 'string', 'max:255'],
-
-            // must be checked in the React checkbox
-            'terms_accepted' => ['accepted'],
-
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        $request->merge([
+            'email' => strtolower(trim((string) $request->email)),
+            'phone' => preg_replace('/\s+/', '', (string) $request->phone),
+            'name'  => trim((string) $request->name),
+            'city'  => trim((string) $request->city),
         ]);
 
-        \Illuminate\Support\Facades\Log::info('Validation passed', $validated);
+        $validated = $request->validate([
+            'name'  => ['required', 'string', 'min:3', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+
+            // ليبيا: 09xxxxxxxx أو +2189xxxxxxxx
+            'phone' => ['required', 'string', 'max:20', 'regex:/^(09\d{8}|\+2189\d{8})$/'],
+
+            'city' => ['nullable', 'string', 'max:255'],
+
+            'terms_accepted' => ['accepted'],
+
+            'password' => ['required', 'confirmed', 'min:8', Rules\Password::defaults()],
+        ], [
+            'phone.regex' => 'Phone must be like 0912345678 or +218912345678.',
+        ]);
 
         $user = User::create([
             'name' => $validated['name'],
@@ -45,24 +44,25 @@ class RegisteredUserController extends Controller
             'phone' => $validated['phone'],
             'city' => $validated['city'] ?? null,
             'terms_accepted' => true,
-            'role' => 'parent', // Force role to parent for public registration
+            'role' => 'parent',
             'password' => Hash::make($validated['password']),
         ]);
 
-        // Trigger Laravel's built-in registration event (useful for emails)
         event(new Registered($user));
-
-        // Log the user in on the server-side
         Auth::login($user);
 
-        // Generate the token for the React Frontend to store
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
             'message' => 'User registered successfully',
             'user' => $user,
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+
+            // keep old key too (backward compatible)
             'token' => $token,
             'role' => $user->role,
-        ], 201); // 201 means "Created"
+        ], 201);
     }
 }
+

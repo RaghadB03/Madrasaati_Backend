@@ -23,14 +23,14 @@ return new class extends Migration
         $table->string('phone', 20)->nullable();
         $table->string('address')->nullable();
 
-        $table->string('area')->index();                // Benghazi areas
-        $table->string('category')->index();            // private/public/international...
-        $table->string('level')->index();               // kindergarten/primary/secondary...
+        $table->string('area')->index();                
+        $table->string('category')->index();           
+        $table->string('level')->index();               
 
         $table->string('president_name')->nullable();
-        $table->string('fees_range')->nullable();       // ex: "1000–3000 LYD"
+        $table->string('fees_range')->nullable();       
         $table->enum('gender_type', ['boys','girls','mixed'])->default('mixed');
-        $table->string('curriculum')->nullable();       // national / international etc
+        $table->string('curriculum')->nullable();       
 
         $table->foreignId('admin_user_id')->nullable()->constrained('users')->nullOnDelete();
 

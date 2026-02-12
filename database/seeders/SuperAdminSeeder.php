@@ -26,7 +26,7 @@ class SuperAdminSeeder extends Seeder
                 'name' => 'Super Admin',
                 'password' => Hash::make($superAdminPassword),
                 'role' => 'super_admin',
-                // ... other fields
+                
             ]
         );
     }

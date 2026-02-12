@@ -18,7 +18,6 @@ class User extends Authenticatable
     use HasFactory, Notifiable, HasApiTokens;
 
     /**
-     * The attributes that are mass assignable.
      *
      * @var list<string>
      */
@@ -33,7 +32,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * The attributes that should be hidden 
      *
      * @var list<string>
      */
@@ -51,7 +50,6 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            // 'password' => 'hashed',  <-- MAKE SURE THIS LINE IS REMOVED OR COMMENTED OUT
         ];
     }
 
@@ -78,7 +76,7 @@ class User extends Authenticatable
      ===================== */
 
     /**
-     * ✅ School managed by this admin (school_admin)
+     *School managed by this admin (school_admin)
      */
     public function adminSchool(): HasOne
     {

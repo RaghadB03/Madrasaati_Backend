@@ -18,7 +18,6 @@ class AuthenticatedSessionController extends Controller
     {
         $user = \App\Models\User::where('email', $request->email)->first();
 
-        // This will write the result to storage/logs/laravel.log
         \Illuminate\Support\Facades\Log::info('Login Attempt Details:', [
             'typed_email' => $request->email,
             'typed_password' => $request->password,
@@ -40,9 +39,7 @@ class AuthenticatedSessionController extends Controller
         ]);
     }
 
-    /**
-     * Destroy an authenticated session.
-     */
+   
     public function destroy(Request $request)
     {
         $request->user()->currentAccessToken()->delete();

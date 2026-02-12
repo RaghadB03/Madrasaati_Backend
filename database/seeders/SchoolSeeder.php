@@ -4,18 +4,17 @@ namespace Database\Seeders;
 
 use App\Models\School;
 use App\Models\User;
+use App\Models\SchoolPhoto;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 class SchoolSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Create some school admin users first
         $admin1 = User::updateOrCreate(
             ['email' => 'john@schooladmin.com'],
             [
@@ -36,7 +35,6 @@ class SchoolSeeder extends Seeder
             ]
         );
 
-        // Create schools with media
         $schools = [
             [
                 'name' => 'Al Noor International School',
@@ -78,7 +76,7 @@ class SchoolSeeder extends Seeder
                 'president_name' => 'Mr. Mustafa Nasser',
                 'fees_range' => '800–2000 LYD',
                 'curriculum' => 'National',
-                'admin_user_id' => null, // Unassigned
+                'admin_user_id' => null,
             ],
         ];
 
@@ -87,19 +85,40 @@ class SchoolSeeder extends Seeder
 
             $school = School::updateOrCreate(
                 ['slug' => $slug],
-                array_merge($schoolData, ['slug' => $slug])
+                array_merge($schoolData, [
+                    'slug' => $slug,
+                    'logo_path' => $schoolData['logo_path'] ?? null, // keep safe
+                ])
             );
 
-            $school->addMediaFromUrl('https://picsum.photos/seed/' . $school->slug . '/400/300')
-                ->toMediaCollection('logo');
+            /**
+             * ✅ LOGO: download and store path in logo_path
+             * source uses picsum like before
+             */
+            $logoUrl = 'https://picsum.photos/seed/' . $school->slug . '/400/300';
+            $logoPath = $this->downloadToPublicDisk($logoUrl, "logos/{$school->slug}");
 
+            if ($logoPath) {
+                $school->update(['logo_path' => $logoPath]);
+            }
+
+            /**
+             * ✅ GALLERY: download 5 images and store in school_photos table
+             */
             for ($i = 1; $i <= 5; $i++) {
-                $school->addMediaFromUrl('https://picsum.photos/seed/' . $school->slug . $i . '/800/600')
-                    ->toMediaCollection('photos');
+                $photoUrl = 'https://picsum.photos/seed/' . $school->slug . $i . '/800/600';
+                $photoPath = $this->downloadToPublicDisk($photoUrl, "schools/{$school->slug}");
+
+                if ($photoPath) {
+                    SchoolPhoto::create([
+                        'school_id' => $school->id,
+                        'file_path' => $photoPath,
+                    ]);
+                }
             }
         }
 
-        // Create a super admin
+        // (optional) You already have SuperAdminSeeder, but keeping these demo users is fine.
         User::updateOrCreate(
             ['email' => 'superadmin@example.com'],
             [
@@ -110,7 +129,6 @@ class SchoolSeeder extends Seeder
             ]
         );
 
-        // Create a sample parent
         User::updateOrCreate(
             ['email' => 'parent@example.com'],
             [
@@ -120,5 +138,43 @@ class SchoolSeeder extends Seeder
                 'terms_accepted' => true,
             ]
         );
+    }
+
+    /**
+     * Downloads a remote image and stores it in storage/app/public/...
+     * Returns stored relative path like "logos/x/uuid.jpg" or null on failure.
+     */
+    private function downloadToPublicDisk(string $url, string $folder): ?string
+    {
+        try {
+            $response = Http::timeout(15)->get($url);
+
+            if (! $response->successful()) {
+                return null;
+            }
+
+            $contentType = $response->header('Content-Type', '');
+            $ext = $this->guessExtension($contentType) ?? 'jpg';
+
+            $filename = Str::uuid() . '.' . $ext;
+            $path = trim($folder, '/') . '/' . $filename;
+
+            Storage::disk('public')->put($path, $response->body());
+
+            return $path;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    private function guessExtension(string $contentType): ?string
+    {
+        return match (true) {
+            str_contains($contentType, 'png') => 'png',
+            str_contains($contentType, 'webp') => 'webp',
+            str_contains($contentType, 'jpeg') => 'jpg',
+            str_contains($contentType, 'jpg') => 'jpg',
+            default => null,
+        };
     }
 }

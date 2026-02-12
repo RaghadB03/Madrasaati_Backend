@@ -26,11 +26,10 @@ class PasswordResetLinkController extends Controller
         if ($status == Password::RESET_LINK_SENT) {
             return response()->json([
                 'status' => 'success',
-                'message' => __($status) // "We have emailed your password reset link."
+                'message' => __($status) 
             ], 200);
         }
 
-        // If it fails (e.g. user not found), return a 422 error for React to show
         return response()->json([
             'errors' => [
                 'email' => [__($status)]

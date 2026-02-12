@@ -24,17 +24,12 @@ class LoginRequest extends FormRequest
         ];
     }
 
-    /**
-     * Validate credentials (token-based login).
-     * Returns the authenticated User model if valid.
-     */
     public function authenticate()
     {
         $this->ensureIsNotRateLimited();
 
         $user = \App\Models\User::where('email', $this->email)->first();
 
-        // ✅ Hash check (correct)
         if (! $user || ! Hash::check($this->password, $user->password)) {
             RateLimiter::hit($this->throttleKey());
 
@@ -43,7 +38,6 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        // ✅ Clear limiter and return user
         RateLimiter::clear($this->throttleKey());
 
         return $user;

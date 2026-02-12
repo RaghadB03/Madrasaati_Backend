@@ -22,7 +22,7 @@ class SchoolAdminSeeder extends Seeder
             ],
         ];
 
-        // Load password from .env
+       
         $schoolAdminPassword = env('DEMO_SCHOOL_ADMIN_PASSWORD');
 
         if (! $schoolAdminPassword) {
@@ -32,7 +32,7 @@ class SchoolAdminSeeder extends Seeder
 
         foreach ($admins as $data) {
 
-            // 1) Find the school
+            // Find  school
             $school = School::where('name', $data['school_name'])->first();
 
             if (! $school) {
@@ -40,7 +40,7 @@ class SchoolAdminSeeder extends Seeder
                 continue;
             }
 
-            // 2) Create/update the admin user
+            // Create/update the admin user
             $admin = User::updateOrCreate(
                 ['email' => $data['email']],
                 [
@@ -53,7 +53,7 @@ class SchoolAdminSeeder extends Seeder
                 ]
             );
 
-            // 3) Assign the admin to the school
+            // Assign the admin to the school
             $school->update([
                 'admin_user_id' => $admin->id,
             ]);

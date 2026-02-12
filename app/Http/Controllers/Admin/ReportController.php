@@ -13,7 +13,6 @@ class ReportController extends Controller
         $reportedReviews = Review::with(['school', 'reporter'])
             ->where('is_reported', true)
             ->where(function ($q) {
-                // ✅ accept old reports (NULL) + new reports (pending)
                 $q->whereNull('report_status')
                   ->orWhere('report_status', 'pending');
             })

@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('school_id')->constrained()->cascadeOnDelete();
 
-            // Change 'path' to 'file_path' to match your model
             $table->string('file_path');
 
             $table->string('caption')->nullable();

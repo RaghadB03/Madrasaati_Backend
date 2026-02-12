@@ -19,7 +19,6 @@ class Review extends Model
         'comment',
         'status',
 
-        // approval/moderation
         'approved_at',
         'approved_by',
         'moderated_at',
@@ -28,13 +27,11 @@ class Review extends Model
         'verified_by',
         'rejection_reason',
 
-        // reporting
         'is_reported',
         'report_reason',
         'reported_at',
         'reported_by',
 
-        // ✅ THESE WERE MISSING (IMPORTANT)
         'report_status',
         'report_resolved_at',
         'report_resolved_by',

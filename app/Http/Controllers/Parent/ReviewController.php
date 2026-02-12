@@ -9,13 +9,10 @@ use Illuminate\Http\JsonResponse;
 
 class ReviewController extends Controller
 {
-    /**
-     * Store a new review.
-     * React will call this via Axios.post(`/api/schools/${slug}/reviews`)
-     */
+    
     public function store(Request $request, School $school): JsonResponse
     {
-        // 1. Validation (Errors automatically return as 422 JSON)
+        // 1. Validation 
         $validated = $request->validate([
             'student_number' => ['required', 'string', 'max:50'],
             'hygiene' => ['required', 'integer', 'min:0', 'max:5'],
@@ -59,7 +56,7 @@ class ReviewController extends Controller
             'status' => 'pending_moderation',
         ]);
 
-        // 5. Return JSON Success (No redirect!)
+       
         return response()->json([
             'message' => __('Review submitted. Waiting for review moderation.'),
             'review' => $review
@@ -67,12 +64,12 @@ class ReviewController extends Controller
     }
 
     /**
-     * Get logged-in user's reviews.
-     * React will call this for the "My Reviews" page
+     * 
+     * "My Reviews" page
      */
     public function myReviews(): JsonResponse
     {
-        $reviews = Review::with('school:id,name,slug,logo_path') // Get school info too
+        $reviews = Review::with('school:id,name,slug,logo_path') 
             ->where('user_id', auth()->user()->id)
             ->latest()
             ->paginate(10);

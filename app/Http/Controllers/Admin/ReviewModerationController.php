@@ -8,9 +8,7 @@ use Illuminate\Http\JsonResponse;
 
 class ReviewModerationController extends Controller
 {
-    /**
-     * List all reviews pending moderation
-     */
+    
     public function index(): JsonResponse
     {
         $reviews = Review::with(['school', 'user'])
@@ -21,9 +19,7 @@ class ReviewModerationController extends Controller
         return response()->json($reviews);
     }
 
-    /**
-     * Move review from Super Admin -> School Admin
-     */
+   
     public function approve(Review $review): JsonResponse
     {
         $review->update(['status' => 'pending_verification']);
@@ -34,9 +30,7 @@ class ReviewModerationController extends Controller
         ]);
     }
 
-    /**
-     * Reject and delete review
-     */
+    
     public function reject(Review $review): JsonResponse
     {
         $review->delete();

@@ -14,8 +14,6 @@ class VerifyEmailController extends Controller
      */
     public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
-        // Replace this with your actual React Frontend URL
-        // Example: http://localhost:5173
         $frontendUrl = config('app.frontend_url', 'http://localhost:5173');
 
         if ($request->user()->hasVerifiedEmail()) {

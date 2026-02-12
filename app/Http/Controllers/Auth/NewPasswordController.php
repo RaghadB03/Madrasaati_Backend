@@ -27,7 +27,6 @@ class NewPasswordController extends Controller
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user) use ($request) {
-                // We save the password as plain-text (No Hash::make)
                 $user->forceFill([
                     'password' => $request->password,
                     'remember_token' => Str::random(60),
